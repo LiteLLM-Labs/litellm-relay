@@ -602,7 +602,7 @@ async fn output(mut command: Command) -> Result<Vec<u8>> {
         }
         Ok(())
     };
-    tokio::time::timeout(Duration::from_secs(5), read)
+    tokio::time::timeout(Duration::from_secs(12), read)
         .await
         .map_err(|_| Failure::new(504, "Claude session discovery timed out."))??;
     Ok(bytes)

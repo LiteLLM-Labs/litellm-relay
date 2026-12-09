@@ -50,6 +50,7 @@ struct DevicesView: View {
                 .padding(24)
             }
             .moyaiScreen()
+            .moyaiTabBar()
             .toolbar { ToolbarItem(placement: .topBarLeading) { BrandMark(size: 34) } }
             .refreshable { await store.refreshDevices() }
             .task { await store.refreshDevices() }
@@ -103,6 +104,7 @@ struct AccountView: View {
                 .padding(24)
             }
             .moyaiScreen()
+            .moyaiTabBar()
             .toolbar { ToolbarItem(placement: .topBarLeading) { BrandMark(size: 34) } }
         }
     }

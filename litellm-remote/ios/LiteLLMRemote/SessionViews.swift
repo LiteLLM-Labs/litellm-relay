@@ -93,6 +93,7 @@ struct SessionsView: View {
                 }
             }
             .navigationDestination(for: SessionRoute.self) { SessionView(store: store, route: $0) }
+            .moyaiTabBar()
             .sheet(isPresented: $showingNewSession) {
                 if let id = store.selectedDeviceId {
                     NewSessionView(store: store, deviceId: id) { session in

@@ -221,7 +221,7 @@ import kotlinx.coroutines.launch
     } else {
         Column(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(20.dp)).border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(20.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(30.dp).background(Surface, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { TrainMark(22) }
+                Box(Modifier.size(30.dp).background(Color.White, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { TrainMark(22) }
                 Text(agentName, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             val context = LocalContext.current
