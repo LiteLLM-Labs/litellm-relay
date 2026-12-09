@@ -85,8 +85,14 @@ jobs:
           print(next(device["udid"] for device in devices if device["name"] == "iPhone 17"))
           ')
           xcrun simctl bootstatus "$device" -b
+          rm -rf /tmp/RemoteTests.xcresult
           xcodebuild -project LiteLLMRemote.xcodeproj -scheme LiteLLMRemote \
-            -destination "id=$device" -parallel-testing-enabled NO CODE_SIGN_IDENTITY=- test -quiet
+            -destination "id=$device" -parallel-testing-enabled NO \
+            -resultBundlePath /tmp/RemoteTests.xcresult CODE_SIGN_IDENTITY=- test -quiet \
+            || {
+              xcrun xcresulttool get test-results summary --path /tmp/RemoteTests.xcresult || true
+              exit 1
+            }
 
   proxy-smoke:
     name: Proxy/TLS smoke
