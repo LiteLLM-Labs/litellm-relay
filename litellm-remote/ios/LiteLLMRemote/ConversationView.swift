@@ -106,10 +106,16 @@ struct SessionView: View {
                 }
             }
             .padding(.horizontal, Space.s4).padding(.vertical, Space.s6)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _, _ in
+                if followsBottom { scrollToLatest() }
+            }
         }
         .scrollPosition($scrollPosition)
         .defaultScrollAnchor(followsBottom ? .bottom : nil, for: .sizeChanges)
         .scrollDismissesKeyboard(.interactively)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { _, _ in
+            if followsBottom { scrollToLatest() }
+        }
         .onScrollPhaseChange { oldPhase, newPhase, context in
             if newPhase == .interacting {
                 followsBottom = false

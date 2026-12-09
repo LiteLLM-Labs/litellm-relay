@@ -1,23 +1,21 @@
 import SwiftUI
+import UIKit
 
 struct DottedCanvas: View {
-    var body: some View {
-        Canvas { context, size in
-            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.canvas))
-            let step: CGFloat = 18
-            var dots = Path()
-            var y = step / 2
-            while y < size.height {
-                var x = step / 2
-                while x < size.width {
-                    dots.addEllipse(in: CGRect(x: x - 0.7, y: y - 0.7, width: 1.4, height: 1.4))
-                    x += step
-                }
-                y += step
-            }
-            context.fill(dots, with: .color(Palette.dot))
+    private static let pattern = Color(uiColor: UIColor(patternImage: makeTile()))
+
+    private static func makeTile() -> UIImage {
+        let step: CGFloat = 18
+        return UIGraphicsImageRenderer(size: CGSize(width: step, height: step)).image { context in
+            UIColor(Palette.canvas).setFill()
+            context.fill(CGRect(x: 0, y: 0, width: step, height: step))
+            UIColor(Palette.dot).setFill()
+            context.cgContext.fillEllipse(in: CGRect(x: step / 2 - 0.7, y: step / 2 - 0.7, width: 1.4, height: 1.4))
         }
-        .ignoresSafeArea()
+    }
+
+    var body: some View {
+        Self.pattern.ignoresSafeArea()
     }
 }
 
