@@ -55,7 +55,7 @@ struct SessionsView: View {
                                 Spacer()
                                 ConnectionBadge(online: device.online)
                             }
-                            .font(.caption).padding(15).background(Palette.surface, in: RoundedRectangle(cornerRadius: 14))
+                            .font(.caption).padding(15).moyaiCard(radius: 14)
                         }
                         .tint(Palette.ink)
                     }
@@ -65,7 +65,7 @@ struct SessionsView: View {
                             TextField("Search sessions", text: $search).font(.subheadline).autocorrectionDisabled()
                             if !search.isEmpty { Button { search = "" } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Palette.inkSoft) }.accessibilityLabel("Clear search") }
                         }
-                        .padding(14).background(Palette.border.opacity(0.42), in: RoundedRectangle(cornerRadius: 13))
+                        .padding(14).moyaiCard(radius: 14)
                     }
                     if let error = store.error { InlineError(text: error) }
                     if store.devices.isEmpty {
@@ -148,7 +148,6 @@ private struct SessionRow: View {
             .font(.system(size: 10, weight: .medium))
         }
         .padding(19).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(session.status == "working" ? Palette.accent.opacity(0.28) : Palette.border.opacity(0.85)))
+        .moyaiCard(radius: 18, border: session.status == "working" ? Palette.accent.opacity(0.35) : Palette.border)
     }
 }

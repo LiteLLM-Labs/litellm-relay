@@ -49,14 +49,14 @@ struct ConnectionView: View {
             TextField("gateway.your-company.com", text: $store.gatewayAddress)
                 .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                 .font(Fonts.body).padding(Space.s4 + 2)
-                .background(Palette.surface, in: Capsule())
-                .overlay(Capsule().strokeBorder(Palette.border))
+                .moyaiCard(radius: 15)
                 .accessibilityIdentifier("workspaceAddress")
                 .onSubmit { Task { await store.connect() } }
             DisclosureGroup("Advanced") {
                 TextField("Remote-service address", text: $store.serviceOverride)
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .font(Fonts.label).padding(Space.s3 + 2).background(Palette.surface, in: Capsule())
+                    .font(Fonts.label).padding(Space.s3 + 2)
+                    .moyaiCard(radius: 14)
                     .accessibilityIdentifier("remoteServiceAddress")
             }
             .font(.caption).foregroundStyle(Palette.inkSoft).padding(.vertical, 5)
@@ -69,7 +69,7 @@ struct ConnectionView: View {
                 }
                 .padding(.vertical, 10)
             }
-            .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).buttonBorderShape(.capsule)
+            .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).buttonBorderShape(.roundedRectangle(radius: 15))
             .disabled(store.busy || store.gatewayAddress.isEmpty).accessibilityIdentifier("connectButton")
             Text(store.hasSavedSession ? "Your sign-in is saved. Reconnect to continue." : "Connect to your own gateway. Sign in with your work account.")
                 .font(.caption).foregroundStyle(Palette.inkSoft).padding(.top, 4)
@@ -85,27 +85,32 @@ struct ConnectionView: View {
                 HStack {
                     Text(login.code).font(.system(size: 30, weight: .semibold, design: .monospaced)).tracking(3)
                     Spacer()
-                    Button("Copy code", systemImage: "doc.on.doc") { UIPasteboard.general.string = login.code }.labelStyle(.iconOnly)
+                    Button("Copy code", systemImage: "doc.on.doc") { UIPasteboard.general.string = login.code }
+                        .labelStyle(.iconOnly).foregroundStyle(Palette.inkSoft)
                 }
-                .padding(Space.s5).background(Palette.surface, in: .rect(cornerRadius: Radius.container, style: .continuous))
+                .padding(Space.s5).moyaiCard(radius: 16)
                 Text("Enter this code on the sign-in page, then return here.")
                     .font(.subheadline).foregroundStyle(Palette.inkSoft)
                 if login.verificationUrl.scheme == "https" {
                     Button { openURL(login.verificationUrl) } label: {
                         HStack { Spacer(); Text("Open secure sign-in").fontWeight(.semibold); Image(systemName: "arrow.up.right"); Spacer() }.padding(.vertical, 9)
                     }
-                    .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).buttonBorderShape(.capsule)
+                    .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).buttonBorderShape(.roundedRectangle(radius: 15))
                 }
                 if store.teams.isEmpty {
                     HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Waiting for you to sign in").font(.caption) }.foregroundStyle(Palette.inkSoft)
                 } else {
-                    ForEach(store.teams) { team in Button(team.name) { Task { await store.pollLogin(team: team.id) } }.buttonStyle(.bordered) }
+                    ForEach(store.teams) { team in
+                        Button(team.name) { Task { await store.pollLogin(team: team.id) } }
+                            .buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink)
+                            .padding(.horizontal, Space.s4).padding(.vertical, Space.s3).moyaiCard(radius: 14)
+                    }
                 }
             } else {
                 Button { Task { await store.startLogin() } } label: {
                     HStack { Spacer(); Text("Sign in with LiteLLM").fontWeight(.semibold); Image(systemName: "arrow.up.right"); Spacer() }.padding(.vertical, 9)
                 }
-                .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).buttonBorderShape(.capsule).disabled(store.busy)
+                .buttonStyle(.borderedProminent).foregroundStyle(Palette.onAccent).controlSize(.large).buttonBorderShape(.roundedRectangle(radius: 15)).disabled(store.busy)
             }
             Button("Use another workspace") { store.disconnect() }.font(.caption).foregroundStyle(Palette.inkSoft)
         }

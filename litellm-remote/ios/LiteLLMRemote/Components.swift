@@ -36,11 +36,11 @@ extension View {
             .toolbarBackground(.visible, for: .tabBar)
     }
 
-    func moyaiCard(radius: CGFloat = 20) -> some View {
+    func moyaiCard(radius: CGFloat = 20, border: Color = Palette.border) -> some View {
         background(Palette.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: radius, style: .continuous)
-                    .strokeBorder(Palette.border.opacity(0.85))
+                    .strokeBorder(border)
             )
     }
 }
@@ -52,7 +52,8 @@ struct InlineError: View {
             .font(Fonts.caption).foregroundStyle(Palette.warn).lineSpacing(3)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(Space.s3 + 2)
-            .background(Palette.warn.opacity(0.07), in: .rect(cornerRadius: Radius.inset, style: .continuous))
+            .background(Palette.warn.opacity(0.12), in: .rect(cornerRadius: Radius.inset, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.inset, style: .continuous).strokeBorder(Palette.warn.opacity(0.28)))
     }
 }
 
@@ -88,8 +89,8 @@ struct EmptyWorkspace: View {
     var body: some View {
         VStack(spacing: Space.s4) {
             Image(systemName: symbol).font(.system(size: 30, weight: .light)).foregroundStyle(Palette.accent)
-                .frame(width: 76, height: 76)
-                .background(Palette.accent.opacity(0.055), in: .rect(cornerRadius: Radius.container, style: .continuous))
+                .frame(width: 72, height: 72)
+                .moyaiCard(radius: Radius.container)
             Text(title).font(.title3.weight(.semibold)).tracking(-0.5)
             Text(text).font(Fonts.label).foregroundStyle(Palette.inkSoft)
                 .multilineTextAlignment(.center).lineSpacing(4)

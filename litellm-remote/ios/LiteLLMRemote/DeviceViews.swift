@@ -18,7 +18,9 @@ struct DevicesView: View {
                         VStack(alignment: .leading, spacing: 20) {
                             HStack(spacing: 16) {
                                 Image(systemName: "laptopcomputer").font(.system(size: 26, weight: .light))
-                                    .frame(width: 55, height: 55).background(Palette.raised, in: RoundedRectangle(cornerRadius: 17))
+                                    .frame(width: 55, height: 55)
+                                    .background(Palette.raised, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Palette.border.opacity(0.7)))
                                 VStack(alignment: .leading, spacing: 7) {
                                     Text(device.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                                     ConnectionBadge(online: device.online)
@@ -42,9 +44,9 @@ struct DevicesView: View {
                         .padding(20).moyaiCard()
                     }
                     Button { showingSetup = true } label: {
-                        Label("Connect a device", systemImage: "plus").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(12)
+                        Label("Connect a device", systemImage: "plus").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(16)
                     }
-                    .buttonStyle(.bordered).buttonBorderShape(.roundedRectangle(radius: 14))
+                    .buttonStyle(.plain).foregroundStyle(Palette.ink).moyaiCard(radius: 15)
                     if let error = store.error { InlineError(text: error) }
                 }
                 .padding(24)
@@ -79,7 +81,7 @@ struct AccountView: View {
                     VStack(alignment: .leading, spacing: 20) {
                         Label("Your LiteLLM workspace", systemImage: "building.2").font(.subheadline.weight(.semibold))
                         Text(URL(string: store.address)?.host ?? store.address).font(.subheadline).foregroundStyle(Palette.inkSoft)
-                        Divider()
+                        Divider().overlay(Palette.border)
                         HStack {
                             Label("Signed in securely", systemImage: "checkmark.shield").font(.caption).foregroundStyle(Palette.good)
                             Spacer()

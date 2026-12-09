@@ -22,6 +22,7 @@ struct NewSessionView: View {
                             .font(.subheadline)
                     } icon: { BrandMark(size: 28) }
                 }
+                .listRowBackground(Palette.surface)
                 Section {
                     Picker("Coding agent", selection: $agent) {
                         Text("Codex").tag("codex")
@@ -30,6 +31,7 @@ struct NewSessionView: View {
                     .pickerStyle(.segmented)
                     .accessibilityIdentifier("newSessionAgent")
                 }
+                .listRowBackground(Palette.surface)
                 Section {
                     if !projects.isEmpty {
                         Picker("Recent projects", selection: $cwd) {
@@ -49,7 +51,8 @@ struct NewSessionView: View {
                 } footer: {
                     Text("Runs the selected agent on your Mac through the connected LiteLLM gateway. Your project permissions still apply.")
                 }
-                if let error { Section { Text(error).font(.caption).foregroundStyle(.red) } }
+                .listRowBackground(Palette.surface)
+                if let error { Section { Text(error).font(.caption).foregroundStyle(.red) }.listRowBackground(Palette.surface) }
                 Section {
                     Button { Task { await create() } } label: {
                         HStack {
@@ -62,6 +65,7 @@ struct NewSessionView: View {
                     .disabled(creating || !cwd.hasPrefix("/"))
                     .accessibilityIdentifier("startSessionButton")
                 }
+                .listRowBackground(Palette.surface)
             }
             .disabled(creating)
             .scrollContentBackground(.hidden)

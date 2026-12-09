@@ -53,7 +53,7 @@ struct SessionView: View {
             ToolbarItem(placement: .principal) { sessionChip }
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Latest message", systemImage: "arrow.down", action: scrollToLatest)
-                    .labelStyle(.iconOnly).font(Fonts.caption)
+                    .labelStyle(.iconOnly).font(Fonts.caption).foregroundStyle(Palette.inkSoft)
             }
         }
         .toolbar(.hidden, for: .tabBar)
@@ -167,8 +167,7 @@ struct SessionView: View {
                 .font(Fonts.mono).textSelection(.enabled)
         }
         .padding(Space.s5).frame(maxWidth: .infinity, alignment: .leading)
-        .background(Palette.surface, in: .rect(cornerRadius: Radius.container, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: Radius.container, style: .continuous).strokeBorder(Palette.border))
+        .moyaiCard(radius: Radius.container)
     }
 
     // MARK: Composer
@@ -221,7 +220,8 @@ struct SessionView: View {
                 .font(.system(size: 17, weight: .light))
                 .frame(width: 40, height: 40)
                 .foregroundStyle(Palette.inkSoft)
-                .background(Palette.raised, in: Circle())
+                .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.border.opacity(0.7)))
         }
         .disabled(!controlsEnabled)
         .accessibilityLabel("Attach files")
@@ -236,7 +236,8 @@ struct SessionView: View {
             }
             .foregroundStyle(Palette.ink)
             .padding(.horizontal, Space.s3 + 2).frame(height: 40)
-            .background(Palette.raised, in: Capsule())
+            .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.border.opacity(0.7)))
         }
         .disabled(!controlsEnabled)
         .accessibilityLabel("Choose model")
@@ -262,7 +263,7 @@ struct SessionView: View {
             }
             .frame(width: 40, height: 40)
             .foregroundStyle(actionActive ? Palette.onAccent : Palette.inkSoft)
-            .background(actionActive ? Palette.accent : Palette.raised, in: Circle())
+            .background(actionActive ? Palette.accent : Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         .disabled(!actionActive)
         .accessibilityLabel(showsStop ? "Stop current turn" : "Send message")
@@ -348,6 +349,7 @@ struct SessionView: View {
                     Text("Inference runs through your LiteLLM gateway. The session itself lives on your paired Mac.")
                         .font(Fonts.caption)
                 }
+                .listRowBackground(Palette.surface)
             }
             .scrollContentBackground(.hidden)
             .moyaiCanvas()
@@ -386,6 +388,7 @@ struct SessionView: View {
                     }
                 }
                 .disabled(!hasCurrentDetail)
+                .listRowBackground(Palette.surface)
                 ForEach(models.filter { modelSearch.isEmpty || "\($0.label) \($0.id)".localizedCaseInsensitiveContains(modelSearch) }) { model in
                     Button {
                         selectedModel = model.id
@@ -400,9 +403,11 @@ struct SessionView: View {
                         .padding(.vertical, Space.s1)
                     }
                     .disabled(!hasCurrentDetail)
+                    .listRowBackground(Palette.surface)
                 }
                 if modelError != nil {
                     Button("Retry model list") { Task { await loadModels() } }.font(Fonts.label)
+                        .listRowBackground(Palette.surface)
                 }
             }
             .searchable(text: $modelSearch, prompt: "Search gateway models")
@@ -456,18 +461,20 @@ struct SessionView: View {
             }
             .frame(maxHeight: 240).padding(Space.s3)
             .background(Palette.canvas, in: .rect(cornerRadius: Radius.inset, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.inset, style: .continuous).strokeBorder(Palette.border.opacity(0.7)))
             HStack(spacing: Space.s2) {
                 Button { Task { await decide(approval, decision: "decline") } } label: {
                     Text("Decline").font(Fonts.label).frame(maxWidth: .infinity).frame(height: 44)
                 }
                 .foregroundStyle(Palette.ink)
-                .background(Palette.raised, in: Capsule())
+                .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.border))
                 if approval.canAccept {
                     Button { Task { await decide(approval, decision: "accept") } } label: {
                         Text("Allow once").font(Fonts.label).frame(maxWidth: .infinity).frame(height: 44)
                     }
                     .foregroundStyle(Palette.onAccent)
-                    .background(Palette.accent, in: Capsule())
+                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
             }
             .disabled(deciding || !hasCurrentDetail)
@@ -596,6 +603,7 @@ private struct MessageView: View {
             }
             .foregroundStyle(Palette.inkSoft).padding(.horizontal, Space.s3 + 2).padding(.vertical, Space.s2 + 2)
             .background(Palette.raised, in: .rect(cornerRadius: Radius.inset, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.inset, style: .continuous).strokeBorder(Palette.border.opacity(0.7)))
             .contextMenu { copyButton }
         } else if message.role == "user" {
             HStack(alignment: .top, spacing: 0) {
@@ -640,8 +648,7 @@ private struct MessageView: View {
                 }
             }
             .padding(Space.s4).frame(maxWidth: .infinity, alignment: .leading)
-            .background(Palette.surface, in: .rect(cornerRadius: Radius.container, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Radius.container, style: .continuous).strokeBorder(Palette.border.opacity(0.7)))
+            .moyaiCard(radius: Radius.container)
             .contextMenu { copyButton }
         }
     }
