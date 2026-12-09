@@ -45,7 +45,9 @@ struct SessionView: View {
             transcript
             composer
         }
-        .moyaiScreen()
+        .moyaiCanvas()
+        .toolbarBackground(Palette.surface, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { sessionChip }
@@ -117,7 +119,7 @@ struct SessionView: View {
             }
         }
         .onChange(of: detail?.messages.last?.id) {
-            if followsBottom || !followed { scrollToLatest() }
+            if followsBottom || composing || !followed { scrollToLatest() }
             followed = true
         }
         .onChange(of: expiredApproval?.id) { _, newId in
