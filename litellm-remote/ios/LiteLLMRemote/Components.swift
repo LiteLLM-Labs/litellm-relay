@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 struct DottedCanvas: View {
-    private static let pattern = Color(uiColor: UIColor(patternImage: makeTile()))
+    private static let tile = makeTile()
 
     private static func makeTile() -> UIImage {
         let step: CGFloat = 18
@@ -15,7 +15,10 @@ struct DottedCanvas: View {
     }
 
     var body: some View {
-        Self.pattern.ignoresSafeArea()
+        Image(uiImage: Self.tile)
+            .resizable(resizingMode: .tile)
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
     }
 }
 
