@@ -118,7 +118,10 @@ struct SessionView: View {
             }
         }
         .onChange(of: detail?.messages.last?.id) {
-            if !followed { scrollToLatest(); followed = true }
+            if !followed || followsBottom {
+                scrollToLatest()
+                followed = true
+            }
         }
         .onChange(of: expiredApproval?.id) { _, newId in
             if newId != nil { scrollToLatest() }
