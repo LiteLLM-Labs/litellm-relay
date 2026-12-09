@@ -28,13 +28,13 @@ reqwest = { version = "0.13.2", default-features = false, features = ["cookies",
 rmcp = { git = "https://github.com/modelcontextprotocol/rust-sdk", rev = "9043cdfa8694d83bf506c2f3eb0313ec173edd7e", default-features = false, features = ["client", "server", "elicitation", "transport-io", "transport-streamable-http-client-reqwest", "reqwest-tls-no-provider"] }
 rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json = "1.0.157"
 serde-saphyr = { version = "2.0", default-features = false, features = ["deserialize", "serialize"] }
 sha2 = "0.10"
 tokio = { version = "1.53.3", features = ["full"] }
 tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12", "logging"] }
 toml_edit = "0.22"
-url = { version = "2.5", features = ["serde"] }
+url = { version = "2.5.9", features = ["serde"] }
 percent-encoding = "2.3"
 uuid = { version = "1.10", features = ["v4", "serde"] }
 webpki-roots = "1"

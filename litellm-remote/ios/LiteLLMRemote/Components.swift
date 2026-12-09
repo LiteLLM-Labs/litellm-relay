@@ -30,6 +30,11 @@ extension View {
             .toolbarBackground(.hidden, for: .navigationBar)
     }
 
+    func moyaiTabBar() -> some View {
+        toolbarBackground(Palette.surface, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
+    }
+
     func moyaiCard(radius: CGFloat = 20) -> some View {
         background(Palette.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
             .overlay(

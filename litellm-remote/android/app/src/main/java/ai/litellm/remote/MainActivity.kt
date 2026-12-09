@@ -2,6 +2,7 @@ package ai.litellm.remote
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
@@ -18,7 +19,10 @@ import kotlinx.coroutines.isActive
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(getColor(R.color.canvas)),
+            navigationBarStyle = SystemBarStyle.dark(getColor(R.color.surface)),
+        )
         val model = ViewModelProvider(this)[RemoteViewModel::class.java]
         setContent {
             val state by model.state.collectAsStateWithLifecycle()

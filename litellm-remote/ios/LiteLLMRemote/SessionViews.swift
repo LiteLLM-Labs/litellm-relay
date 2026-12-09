@@ -4,13 +4,11 @@ struct WorkspaceView: View {
     @Bindable var store: RemoteStore
     var body: some View {
         TabView {
-            SessionsView(store: store).tabItem { Label("Sessions", systemImage: "bubble.left.and.bubble.right") }
-            DevicesView(store: store).tabItem { Label("Devices", systemImage: "laptopcomputer") }
-            AccountView(store: store).tabItem { Label("Account", systemImage: "person.crop.circle") }
+            SessionsView(store: store).moyaiTabBar().tabItem { Label("Sessions", systemImage: "bubble.left.and.bubble.right") }
+            DevicesView(store: store).moyaiTabBar().tabItem { Label("Devices", systemImage: "laptopcomputer") }
+            AccountView(store: store).moyaiTabBar().tabItem { Label("Account", systemImage: "person.crop.circle") }
         }
         .tint(Palette.accent)
-        .toolbarBackground(Palette.surface, for: .tabBar)
-        .toolbarBackground(.visible, for: .tabBar)
         .task { await store.refreshDevices() }
     }
 }

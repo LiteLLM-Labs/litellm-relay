@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -64,7 +65,16 @@ private fun drawMoyai(scope: DrawScope) {
 }
 
 @Composable fun TrainMark(size: Int = 34) {
-    Image(painterResource(R.drawable.litellm_train), contentDescription = "LiteLLM", modifier = Modifier.size(size.dp))
+    Box(
+        Modifier.size(size.dp).background(Color.White, RoundedCornerShape(size.dp * 0.3f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Image(
+            painterResource(R.drawable.litellm_train),
+            contentDescription = "LiteLLM",
+            modifier = Modifier.fillMaxSize().padding(size.dp * 0.14f),
+        )
+    }
 }
 
 @Composable fun ErrorNotice(text: String) {
@@ -73,7 +83,7 @@ private fun drawMoyai(scope: DrawScope) {
 }
 
 @Composable fun OnlineBadge(online: Boolean) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(5.dp).background(if (online) Success else Secondary, RoundedCornerShape(3.dp)))
         Text(if (online) "Online" else "Offline", color = if (online) Success else Secondary, fontSize = 11.sp)
     }
