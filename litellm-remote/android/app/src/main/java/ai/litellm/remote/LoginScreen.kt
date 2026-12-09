@@ -4,6 +4,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,14 +46,15 @@ import kotlinx.coroutines.launch
             Text("LITELLM GATEWAY", fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Secondary, letterSpacing = 1.5.sp)
             Spacer(Modifier.height(12.dp))
             OutlinedTextField(value = state.gateway, onValueChange = model::gateway, placeholder = { Text("gateway.your-company.com", fontSize = 15.sp) },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(15.dp))
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), singleLine = true, modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(15.dp), colors = moyaiFieldColors())
             TextButton(onClick = { advanced = !advanced }) {
                 Text("Advanced", fontSize = 12.sp, color = Secondary)
                 Icon(if (advanced) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, tint = Secondary, modifier = Modifier.size(17.dp))
             }
             if (advanced) OutlinedTextField(value = state.controlAddress, onValueChange = model::controlAddress,
                 placeholder = { Text("Remote-service address", fontSize = 13.sp) }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), shape = RoundedCornerShape(14.dp))
+                singleLine = true, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), shape = RoundedCornerShape(14.dp), colors = moyaiFieldColors())
             Button(onClick = model::connect, enabled = state.gateway.isNotBlank() && !state.busy,
                 modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(15.dp)) {
                 if (state.busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
@@ -66,11 +68,11 @@ import kotlinx.coroutines.launch
             state.login?.let { login ->
                 Text("Your sign-in code", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(16.dp)).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(16.dp)).border(1.dp, Border, RoundedCornerShape(16.dp)).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(login.code, fontSize = 28.sp, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     IconButton(onClick = {
                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("LiteLLM sign-in code", login.code))
-                    }) { Icon(Icons.Default.ContentCopy, "Copy sign-in code", tint = RoyalBlue, modifier = Modifier.size(20.dp)) }
+                    }) { Icon(Icons.Default.ContentCopy, "Copy sign-in code", tint = Secondary, modifier = Modifier.size(20.dp)) }
                 }
                 Spacer(Modifier.height(16.dp))
                 Text("Enter this code on the sign-in page, then return here.", fontSize = 14.sp, lineHeight = 21.sp, color = Secondary)
@@ -82,7 +84,7 @@ import kotlinx.coroutines.launch
                 if (state.teams.isEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 1.5.dp)
                     Text("Waiting for you to sign in", fontSize = 12.sp, color = Secondary)
-                } else state.teams.forEach { team -> OutlinedButton(onClick = { scope.launch { model.pollLogin(team.id) } }) { Text(team.name) } }
+                } else state.teams.forEach { team -> OutlinedButton(onClick = { scope.launch { model.pollLogin(team.id) } }, border = CardBorder, colors = moyaiOutlinedButtonColors()) { Text(team.name) } }
             } ?: Button(onClick = model::startLogin, enabled = !state.busy, modifier = Modifier.fillMaxWidth().height(56.dp), shape = RoundedCornerShape(15.dp)) {
                 if (state.busy) CircularProgressIndicator(Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
                 else { Text("Sign in with LiteLLM", fontWeight = FontWeight.SemiBold); Spacer(Modifier.width(8.dp)); Icon(Icons.Default.NorthEast, null, modifier = Modifier.size(17.dp)) }

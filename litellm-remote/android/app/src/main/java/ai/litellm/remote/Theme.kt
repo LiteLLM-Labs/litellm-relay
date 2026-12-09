@@ -3,12 +3,15 @@ package ai.litellm.remote
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,10 +32,11 @@ val Ink = Color(0xFFF4F4F5)
 val Secondary = Color(0xFF8E8E98)
 val Border = Color(0xFF2C2C32)
 val Accent = Color(0xFF8B7CFF)
-val RoyalBlue = Accent
 val Success = Color(0xFF4ADE80)
 val Warning = Color(0xFFF2A65A)
 private val Dot = Color(0xFF3A3A42)
+
+val CardBorder = BorderStroke(1.dp, Border)
 
 fun Modifier.moyaiCanvas(): Modifier = drawBehind { drawMoyai(this) }
 
@@ -53,6 +57,32 @@ private fun drawMoyai(scope: DrawScope) {
     }
 }
 
+@Composable fun moyaiFieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = Ink,
+    unfocusedTextColor = Ink,
+    disabledTextColor = Secondary,
+    focusedContainerColor = Surface,
+    unfocusedContainerColor = Surface,
+    disabledContainerColor = Surface.copy(alpha = 0.6f),
+    focusedBorderColor = Accent,
+    unfocusedBorderColor = Border,
+    disabledBorderColor = Border.copy(alpha = 0.5f),
+    focusedPlaceholderColor = Secondary,
+    unfocusedPlaceholderColor = Secondary,
+    focusedLabelColor = Accent,
+    unfocusedLabelColor = Secondary,
+    focusedLeadingIconColor = Secondary,
+    unfocusedLeadingIconColor = Secondary,
+    cursorColor = Accent,
+)
+
+@Composable fun moyaiOutlinedButtonColors(contentColor: Color = Ink) = ButtonDefaults.outlinedButtonColors(
+    containerColor = Surface,
+    contentColor = contentColor,
+    disabledContainerColor = Surface.copy(alpha = 0.6f),
+    disabledContentColor = Secondary,
+)
+
 @Composable fun RemoteTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
@@ -60,14 +90,26 @@ private fun drawMoyai(scope: DrawScope) {
             background = Canvas,
             surface = Surface,
             surfaceVariant = Raised,
+            surfaceContainerLowest = Canvas,
+            surfaceContainerLow = Surface,
+            surfaceContainer = Surface,
+            surfaceContainerHigh = Raised,
+            surfaceContainerHighest = Raised,
+            secondaryContainer = Raised,
+            onSecondaryContainer = Ink,
+            surfaceTint = Color.Transparent,
             onPrimary = Color.White,
             onBackground = Ink,
             onSurface = Ink,
             onSurfaceVariant = Secondary,
             outline = Border,
+            outlineVariant = Border,
         ),
-        content = content,
-    )
+    ) {
+        CompositionLocalProvider(LocalContentColor provides Ink) {
+            content()
+        }
+    }
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
@@ -100,8 +142,10 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 }
 
 @Composable fun ErrorNotice(text: String) {
+    val shape = RoundedCornerShape(12.dp)
     Text(text, color = Warning, fontSize = 12.sp, lineHeight = 18.sp,
-        modifier = Modifier.fillMaxWidth().background(Warning.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(14.dp))
+        modifier = Modifier.fillMaxWidth().background(Warning.copy(alpha = 0.12f), shape)
+            .border(1.dp, Warning.copy(alpha = 0.28f), shape).padding(14.dp))
 }
 
 @Composable fun OnlineBadge(online: Boolean) {

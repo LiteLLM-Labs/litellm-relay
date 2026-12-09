@@ -2,6 +2,7 @@ package ai.litellm.remote
 
 import android.widget.TextView
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -59,26 +60,29 @@ import kotlinx.coroutines.launch
         }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().background(Surface).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = model::closeSession) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to sessions", tint = RoyalBlue) }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Text(session.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(session.project, fontSize = 11.sp, color = Secondary, maxLines = 1)
+        Column(Modifier.fillMaxWidth().background(Surface)) {
+            Row(Modifier.fillMaxWidth().padding(vertical = 6.dp).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = model::closeSession) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to sessions", tint = Ink) }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(session.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(session.project, fontSize = 11.sp, color = Secondary, maxLines = 1)
+                }
+                if (session.canStop) IconButton(onClick = { scope.launch {
+                    stopping = true
+                    try { if (model.interrupt(stopRequestId)) stopRequestId = UUID.randomUUID().toString() }
+                    finally { stopping = false }
+                } }, enabled = available && !stopping) { Icon(Icons.Default.Stop, "Stop current turn", tint = Accent) }
+                IconButton(onClick = { scope.launch { scroll.animateScrollToItem((scroll.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) } }) {
+                    Icon(Icons.Default.ArrowDownward, "Latest message", tint = Secondary, modifier = Modifier.size(19.dp))
+                }
             }
-            if (session.canStop) IconButton(onClick = { scope.launch {
-                stopping = true
-                try { if (model.interrupt(stopRequestId)) stopRequestId = UUID.randomUUID().toString() }
-                finally { stopping = false }
-            } }, enabled = available && !stopping) { Icon(Icons.Default.Stop, "Stop current turn", tint = RoyalBlue) }
-            IconButton(onClick = { scope.launch { scroll.animateScrollToItem((scroll.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)) } }) {
-                Icon(Icons.Default.ArrowDownward, "Latest message", tint = RoyalBlue, modifier = Modifier.size(19.dp))
-            }
+            HorizontalDivider(color = Border)
         }
         (state.actionError ?: state.error ?: state.detail?.error?.takeUnless { session.status == "handoff_required" } ?: state.modelError)?.let { Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { ErrorNotice(it) } }
         if (state.sessionReconnecting) Text("Reconnecting to Relay…", modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp), color = Secondary)
         LazyColumn(state = scroll, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             if (session.status == "handoff_required") item {
-                Surface(color = Surface, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
+                Surface(color = Surface, shape = RoundedCornerShape(18.dp), border = CardBorder) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("Set up mobile control", fontWeight = FontWeight.SemiBold)
                         SelectionContainer { Text(state.detail?.error ?: "Finish the current turn and hand this session over from Relay on your Mac.",
@@ -90,16 +94,19 @@ import kotlinx.coroutines.launch
             if (state.detail?.olderMessages == true) item { Text("Latest messages", color = Secondary, fontSize = 11.sp) }
             items(state.detail?.messages.orEmpty(), key = { it.id }) { message -> ChatMessage(message, session.agentName) }
             items(state.detail?.approvals.orEmpty(), key = { it.id }) { approval ->
-                Surface(color = Surface, shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
+                Surface(color = Surface, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("APPROVAL NEEDED", color = Warning, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         Text(approval.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                        SelectionContainer(Modifier.fillMaxWidth().heightIn(max = 240.dp).background(Canvas, RoundedCornerShape(10.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                        SelectionContainer(Modifier.fillMaxWidth().heightIn(max = 240.dp).background(Canvas, RoundedCornerShape(10.dp))
+                            .border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(10.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
                             Text(approval.text, fontSize = 12.sp, fontFamily = FontFamily.Monospace, lineHeight = 19.sp)
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            OutlinedButton(onClick = { scope.launch { deciding = true; try { model.approve(approval, "decline") } finally { deciding = false } } }, enabled = available && !deciding) { Text("Decline") }
-                            if (approval.canAccept) Button(onClick = { scope.launch { deciding = true; try { model.approve(approval, "accept") } finally { deciding = false } } }, enabled = available && !deciding) { Text("Allow once") }
+                            OutlinedButton(onClick = { scope.launch { deciding = true; try { model.approve(approval, "decline") } finally { deciding = false } } },
+                                enabled = available && !deciding, shape = RoundedCornerShape(12.dp), border = CardBorder, colors = moyaiOutlinedButtonColors()) { Text("Decline") }
+                            if (approval.canAccept) Button(onClick = { scope.launch { deciding = true; try { model.approve(approval, "accept") } finally { deciding = false } } },
+                                enabled = available && !deciding, shape = RoundedCornerShape(12.dp)) { Text("Allow once") }
                         }
                     }
                 }
@@ -111,10 +118,11 @@ import kotlinx.coroutines.launch
                 }
             }
             state.expiredApproval?.let { approval -> item(key = "expired-${approval.id}") {
-                Surface(color = Surface, shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
+                Surface(color = Surface, shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(EXPIRED_APPROVAL_NOTICE, fontSize = 14.sp)
-                        SelectionContainer(Modifier.fillMaxWidth().heightIn(max = 240.dp).background(Canvas, RoundedCornerShape(10.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
+                        SelectionContainer(Modifier.fillMaxWidth().heightIn(max = 240.dp).background(Canvas, RoundedCornerShape(10.dp))
+                            .border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(10.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
                             Text(approval.summary, fontSize = 12.sp, fontFamily = FontFamily.Monospace, lineHeight = 19.sp)
                         }
                         Button(onClick = { scope.launch {
@@ -128,47 +136,75 @@ import kotlinx.coroutines.launch
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(color = Surface.copy(alpha = 0.94f), contentColor = Ink, shape = RoundedCornerShape(26.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
+            Surface(color = Surface.copy(alpha = 0.94f), contentColor = Ink, shape = RoundedCornerShape(22.dp), border = CardBorder) {
                 Column {
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
+                    TextField(
+                        value = draft,
+                        onValueChange = { draft = it; requestId = UUID.randomUUID().toString() },
+                        placeholder = { Text("Message ${session.agentName}…", fontSize = 15.sp, color = Secondary) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                        maxLines = 6,
+                        enabled = available && !sending && session.canSend,
+                        colors = TextFieldDefaults.colors(
+                            focusedTextColor = Ink,
+                            unfocusedTextColor = Ink,
+                            disabledTextColor = Secondary,
+                            focusedContainerColor = Color.Transparent,
+                            unfocusedContainerColor = Color.Transparent,
+                            disabledContainerColor = Color.Transparent,
+                            focusedIndicatorColor = Color.Transparent,
+                            unfocusedIndicatorColor = Color.Transparent,
+                            disabledIndicatorColor = Color.Transparent,
+                            cursorColor = Accent,
+                        ),
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = 14.dp), color = Border.copy(alpha = 0.7f))
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Box(Modifier.weight(1f)) {
-                            Row(Modifier.clickable(enabled = available && !sending && session.canSend) { choosingModel = true }.padding(vertical = 6.dp),
+                            Row(Modifier.clickable(enabled = available && !sending && session.canSend) { choosingModel = true }
+                                .background(Raised, RoundedCornerShape(10.dp)).border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(10.dp))
+                                .padding(horizontal = 10.dp, vertical = 7.dp),
                                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Default.AutoAwesome, null, modifier = Modifier.size(12.dp))
+                                Icon(Icons.Default.AutoAwesome, null, tint = Secondary, modifier = Modifier.size(12.dp))
                                 Text(state.models.firstOrNull { it.id == (selectedModel ?: session.model) }?.label ?: selectedModel ?: session.model ?: "Session model",
-                                    fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 230.dp))
-                                Icon(Icons.Default.ExpandMore, "Choose model", modifier = Modifier.size(13.dp))
+                                    color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 200.dp))
+                                Icon(Icons.Default.ExpandMore, "Choose model", tint = Secondary, modifier = Modifier.size(13.dp))
                             }
                             DropdownMenu(expanded = choosingModel, onDismissRequest = { choosingModel = false }) {
                                 DropdownMenuItem(text = { Text("Use session default") }, onClick = { selectedModel = null; requestId = UUID.randomUUID().toString(); choosingModel = false })
                                 state.models.take(12).forEach { model -> DropdownMenuItem(text = { Text(model.label) }, onClick = {
                                     selectedModel = model.id; requestId = UUID.randomUUID().toString(); choosingModel = false
-                                }, trailingIcon = { if ((selectedModel ?: session.model) == model.id) Icon(Icons.Default.Check, null, modifier = Modifier.size(16.dp)) }) }
+                                }, trailingIcon = { if ((selectedModel ?: session.model) == model.id) Icon(Icons.Default.Check, null, tint = Accent, modifier = Modifier.size(16.dp)) }) }
                                 if (state.models.size > 12) DropdownMenuItem(text = { Text("All models…") }, onClick = { choosingModel = false; choosingAllModels = true })
                                 if (state.modelError != null) DropdownMenuItem(text = { Text("Retry model list") }, onClick = { choosingModel = false; scope.launch { model.loadModels() } })
                             }
                         }
                         Text(if (session.status == "working") "Working" else "Gateway", color = Secondary, fontSize = 10.sp)
-                    }
-                    HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = Border.copy(alpha = 0.6f))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom) {
-                    TextField(value = draft, onValueChange = { draft = it; requestId = UUID.randomUUID().toString() }, placeholder = { Text("Message ${session.agentName}…", fontSize = 15.sp) },
-                        modifier = Modifier.weight(1f).heightIn(min = 52.dp), maxLines = 6, enabled = available && !sending && session.canSend,
-                        colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
-                            disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
-                    FilledIconButton(onClick = { scope.launch {
-                        sending = true
-                        try {
-                        if (model.send(draft, requestId, selectedModel)) {
-                            draft = ""; requestId = UUID.randomUUID().toString()
-                            scroll.animateScrollToItem((scroll.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+                        FilledIconButton(
+                            onClick = { scope.launch {
+                                sending = true
+                                try {
+                                    if (model.send(draft, requestId, selectedModel)) {
+                                        draft = ""; requestId = UUID.randomUUID().toString()
+                                        scroll.animateScrollToItem((scroll.layoutInfo.totalItemsCount - 1).coerceAtLeast(0))
+                                    }
+                                } finally { sending = false }
+                            } },
+                            enabled = available && draft.isNotBlank() && draft.length <= 32000 && !sending && session.canSend,
+                            shape = RoundedCornerShape(10.dp),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = Accent,
+                                contentColor = Color.White,
+                                disabledContainerColor = Raised,
+                                disabledContentColor = Secondary,
+                            ),
+                            modifier = Modifier.size(38.dp),
+                        ) {
+                            if (sending) CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
+                            else Icon(Icons.Default.ArrowUpward, "Send message", modifier = Modifier.size(19.dp))
                         }
-                        } finally { sending = false }
-                    } }, enabled = available && draft.isNotBlank() && draft.length <= 32000 && !sending && session.canSend, shape = RoundedCornerShape(12.dp), modifier = Modifier.padding(bottom = 3.dp).size(39.dp)) {
-                        if (sending) CircularProgressIndicator(Modifier.size(16.dp), color = Color.White, strokeWidth = 2.dp)
-                        else Icon(Icons.Default.ArrowUpward, "Send message", modifier = Modifier.size(19.dp))
                     }
-                }
                 }
             }
             Text("Via your LiteLLM gateway", fontSize = 10.sp, color = Secondary)
@@ -178,13 +214,14 @@ import kotlinx.coroutines.launch
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Choose model", fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
             OutlinedTextField(value = modelSearch, onValueChange = { modelSearch = it }, placeholder = { Text("Search gateway models") },
-                singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp))
+                singleLine = true, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(14.dp), colors = moyaiFieldColors())
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
                 items(state.models.filter { modelSearch.isBlank() || "${it.label} ${it.id}".contains(modelSearch, true) }, key = { it.id }) { option ->
                     ListItem(headlineContent = { Text(option.label, fontSize = 14.sp) }, modifier = Modifier.clickable(enabled = available && !sending && session.canSend) {
                         selectedModel = option.id; requestId = UUID.randomUUID().toString(); choosingAllModels = false
-                    }, trailingContent = { if ((selectedModel ?: session.model) == option.id) Icon(Icons.Default.Check, null, tint = RoyalBlue) },
-                        colors = ListItemDefaults.colors(containerColor = Canvas))
+                    }, trailingContent = { if ((selectedModel ?: session.model) == option.id) Icon(Icons.Default.Check, null, tint = Accent) },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent))
+                    HorizontalDivider(color = Border.copy(alpha = 0.5f))
                 }
             }
             Spacer(Modifier.height(16.dp))
@@ -195,7 +232,8 @@ import kotlinx.coroutines.launch
 @Composable private fun ChatMessage(message: Message, agentName: String) {
     var expanded by remember(message.id) { mutableStateOf(false) }
     if (message.role == "activity") {
-        Surface(onClick = { expanded = !expanded }, color = Border.copy(alpha = 0.3f), shape = RoundedCornerShape(12.dp)) {
+        Surface(onClick = { expanded = !expanded }, color = Raised, shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, Border.copy(alpha = 0.7f))) {
             Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Terminal, null, tint = Secondary, modifier = Modifier.size(14.dp))
@@ -219,16 +257,16 @@ import kotlinx.coroutines.launch
             }
         }
     } else {
-        Column(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(20.dp)).border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(20.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Column(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(20.dp)).border(1.dp, Border, RoundedCornerShape(20.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(30.dp).background(Color.White, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { TrainMark(22) }
+                TrainMark(28)
                 Text(agentName, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             val context = LocalContext.current
             val markdown = remember(context) { Markwon.create(context) }
             val render = remember(markdown) { { text: String -> markdown.toMarkdown(text) } }
             val parsed by rememberParsedMarkdown(message.text, render)
-            AndroidView(factory = { TextView(it).apply { textSize = 15f; setTextColor(Ink.toArgb()); setTextIsSelectable(true); setLineSpacing(6f, 1.08f) } },
+            AndroidView(factory = { TextView(it).apply { textSize = 15f; setTextColor(Ink.toArgb()); setLinkTextColor(Accent.toArgb()); setTextIsSelectable(true); setLineSpacing(6f, 1.08f) } },
                 update = { if (it.tag !== parsed) { it.text = parsed; it.tag = parsed } }, modifier = Modifier.fillMaxWidth())
         }
     }

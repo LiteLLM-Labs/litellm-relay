@@ -23,11 +23,14 @@ import kotlinx.coroutines.launch
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val signedIn = state.workspace?.identity != null
     Box(Modifier.fillMaxSize().moyaiCanvas()) {
-        Scaffold(containerColor = Color.Transparent, bottomBar = {
-            if (signedIn && state.selectedSession == null) NavigationBar(containerColor = Surface, tonalElevation = 0.dp) {
-                listOf("Sessions" to Icons.Default.ChatBubbleOutline, "Devices" to Icons.Default.LaptopMac, "Account" to Icons.Default.AccountCircle).forEachIndexed { index, item ->
-                    NavigationBarItem(selected = tab == index, onClick = { tab = index }, icon = { Icon(item.second, null) },
-                        label = { Text(item.first, fontSize = 11.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = Accent.copy(alpha = 0.16f), selectedIconColor = Accent, selectedTextColor = Accent, unselectedIconColor = Secondary, unselectedTextColor = Secondary))
+        Scaffold(containerColor = Color.Transparent, contentColor = Ink, bottomBar = {
+            if (signedIn && state.selectedSession == null) Column {
+                HorizontalDivider(color = Border)
+                NavigationBar(containerColor = Surface, tonalElevation = 0.dp) {
+                    listOf("Sessions" to Icons.Default.ChatBubbleOutline, "Devices" to Icons.Default.LaptopMac, "Account" to Icons.Default.AccountCircle).forEachIndexed { index, item ->
+                        NavigationBarItem(selected = tab == index, onClick = { tab = index }, icon = { Icon(item.second, null) },
+                            label = { Text(item.first, fontSize = 11.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = Accent.copy(alpha = 0.16f), selectedIconColor = Accent, selectedTextColor = Accent, unselectedIconColor = Secondary, unselectedTextColor = Secondary))
+                    }
                 }
             }
         }) { padding ->
@@ -71,7 +74,7 @@ import kotlinx.coroutines.launch
         }
         state.device?.let { device ->
             Box {
-                Surface(onClick = { chooseDevice = true }, shape = RoundedCornerShape(14.dp), color = Surface, border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
+                Surface(onClick = { chooseDevice = true }, shape = RoundedCornerShape(14.dp), color = Surface, border = CardBorder) {
                     Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         Icon(Icons.Default.LaptopMac, null, modifier = Modifier.size(17.dp))
                         Text(device.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -86,7 +89,7 @@ import kotlinx.coroutines.launch
         }
         if (state.sessions.isNotEmpty()) OutlinedTextField(value = search, onValueChange = { search = it }, modifier = Modifier.fillMaxWidth(),
             placeholder = { Text("Search sessions", fontSize = 14.sp) }, leadingIcon = { Icon(Icons.Default.Search, null, modifier = Modifier.size(19.dp)) },
-            shape = RoundedCornerShape(14.dp), singleLine = true)
+            shape = RoundedCornerShape(14.dp), singleLine = true, colors = moyaiFieldColors())
         state.error?.let { ErrorNotice(it) }
         if (state.loading && state.sessions.isEmpty()) Box(Modifier.fillMaxWidth().padding(50.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) }
         else if (sessions.isEmpty()) {
@@ -112,9 +115,9 @@ import kotlinx.coroutines.launch
         Text("$title  ${sessions.size}", color = Secondary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp,
             modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
         sessions.forEach { session ->
-            val color = if (session.needsAttention) Warning else if (session.status == "working") RoyalBlue else Secondary
+            val color = if (session.needsAttention) Warning else if (session.status == "working") Accent else Secondary
             Surface(onClick = { open(session) }, color = Surface, shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, if (session.status == "working") Accent.copy(alpha = 0.28f) else Border.copy(alpha = 0.85f))) {
+                border = BorderStroke(1.dp, if (session.status == "working") Accent.copy(alpha = 0.35f) else Border)) {
                 Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(Icons.Default.FolderOpen, null, tint = Secondary, modifier = Modifier.size(13.dp))
@@ -144,11 +147,28 @@ import kotlinx.coroutines.launch
         Text("A new conversation. Your project, connected through LiteLLM.", color = Secondary, fontSize = 14.sp, lineHeight = 21.sp)
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             listOf("codex" to "Codex", "claude" to "Claude Code").forEach { (id, title) ->
-                FilterChip(selected = agent == id, onClick = { agent = id; requestId = UUID.randomUUID().toString() }, label = { Text(title) }, enabled = !state.busy)
+                FilterChip(
+                    selected = agent == id,
+                    onClick = { agent = id; requestId = UUID.randomUUID().toString() },
+                    label = { Text(title) },
+                    enabled = !state.busy,
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = Raised,
+                        selectedContainerColor = Accent.copy(alpha = 0.18f),
+                        labelColor = Secondary,
+                        selectedLabelColor = Ink,
+                    ),
+                    border = FilterChipDefaults.filterChipBorder(
+                        enabled = !state.busy,
+                        selected = agent == id,
+                        borderColor = Border,
+                        selectedBorderColor = Accent.copy(alpha = 0.5f),
+                    ),
+                )
             }
         }
         OutlinedTextField(value = cwd, onValueChange = { cwd = it; requestId = UUID.randomUUID().toString() }, label = { Text("Project folder on your Mac") },
-            placeholder = { Text("/Users/you/project") }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), enabled = !state.busy)
+            placeholder = { Text("/Users/you/project") }, modifier = Modifier.fillMaxWidth(), singleLine = true, shape = RoundedCornerShape(14.dp), enabled = !state.busy, colors = moyaiFieldColors())
         state.sessions.map { it.cwd }.distinct().take(4).forEach { folder ->
             TextButton(onClick = { cwd = folder; requestId = UUID.randomUUID().toString() }, enabled = !state.busy) {
                 Icon(Icons.Default.FolderOpen, null, modifier = Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)); Text(folder, fontSize = 12.sp, maxLines = 1)
@@ -166,7 +186,9 @@ import kotlinx.coroutines.launch
 @Composable fun EmptyState(title: String, description: String) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 55.dp), horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Icon(Icons.Default.Terminal, null, tint = RoyalBlue, modifier = Modifier.size(76.dp).background(RoyalBlue.copy(alpha = 0.05f), RoundedCornerShape(24.dp)).padding(23.dp))
+        val iconShape = RoundedCornerShape(20.dp)
+        Icon(Icons.Default.Terminal, null, tint = Accent,
+            modifier = Modifier.size(72.dp).background(Surface, iconShape).border(1.dp, Border, iconShape).padding(21.dp))
         Text(title, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp)
         Text(description, color = Secondary, fontSize = 14.sp, lineHeight = 22.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
@@ -179,11 +201,14 @@ import kotlinx.coroutines.launch
         TrainMark()
         Text("Your devices", fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
         Text("Your workspace stays with you. Your files stay where they belong.", color = Secondary, fontSize = 14.sp, lineHeight = 22.sp)
+        if (state.devices.isEmpty()) EmptyState("Connect your first Mac", "Sign in to the Relay Remote connector on your Mac using this LiteLLM account.")
         state.devices.forEach { device ->
-            Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
+            Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = CardBorder) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Icon(Icons.Default.LaptopMac, null, modifier = Modifier.size(55.dp).background(Canvas, RoundedCornerShape(17.dp)).padding(13.dp))
+                        val iconShape = RoundedCornerShape(16.dp)
+                        Icon(Icons.Default.LaptopMac, null, tint = Ink,
+                            modifier = Modifier.size(55.dp).background(Raised, iconShape).border(1.dp, Border.copy(alpha = 0.7f), iconShape).padding(13.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text(device.name, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             OnlineBadge(device.online)
@@ -198,15 +223,16 @@ import kotlinx.coroutines.launch
                 }
             }
         }
-        OutlinedButton(onClick = { setup = true }, shape = RoundedCornerShape(15.dp), modifier = Modifier.fillMaxWidth().height(52.dp)) {
+        OutlinedButton(onClick = { setup = true }, shape = RoundedCornerShape(15.dp), border = CardBorder, colors = moyaiOutlinedButtonColors(),
+            modifier = Modifier.fillMaxWidth().height(52.dp)) {
             Icon(Icons.Default.Add, null); Spacer(Modifier.width(8.dp)); Text("Connect a device")
         }
         state.error?.let { ErrorNotice(it) }
     }
-    if (setup) AlertDialog(onDismissRequest = { setup = false }, title = { Text("Connect your Mac") },
+    if (setup) AlertDialog(onDismissRequest = { setup = false }, containerColor = Surface, title = { Text("Connect your Mac") },
         text = { Text("Start the Relay Remote connector on your Mac and sign in to this workspace. Your Mac appears here automatically. No IP address or port forwarding is needed.") },
         confirmButton = { TextButton(onClick = { setup = false }) { Text("Got it") } })
-    removing?.let { device -> AlertDialog(onDismissRequest = { removing = null }, title = { Text("Disconnect ${device.name}?") },
+    removing?.let { device -> AlertDialog(onDismissRequest = { removing = null }, containerColor = Surface, title = { Text("Disconnect ${device.name}?") },
         text = { Text("This revokes remote access. Your coding sessions and files are not deleted.") },
         confirmButton = { TextButton(onClick = { model.removeDevice(device.id); removing = null }) { Text("Disconnect", color = MaterialTheme.colorScheme.error) } },
         dismissButton = { TextButton(onClick = { removing = null }) { Text("Cancel") } }) }
@@ -216,7 +242,7 @@ import kotlinx.coroutines.launch
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
         TrainMark()
         Text("Account", fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
-        Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
+        Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = CardBorder) {
             Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Text("Your LiteLLM workspace", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(runCatching { URI(state.endpoint).host }.getOrNull().orEmpty(), fontSize = 14.sp, color = Secondary)
@@ -224,7 +250,7 @@ import kotlinx.coroutines.launch
                 Text("Signed in securely with SSO", color = Success, fontSize = 12.sp)
             }
         }
-        Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
+        Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = CardBorder) {
             Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("CONNECTED GATEWAY", fontSize = 10.sp, letterSpacing = 1.sp, color = Secondary)
                 Text(state.workspace?.gateway.orEmpty(), fontWeight = FontWeight.Medium, fontSize = 14.sp)
@@ -232,7 +258,8 @@ import kotlinx.coroutines.launch
             }
         }
         state.error?.let { ErrorNotice(it) }
-        OutlinedButton(onClick = model::signOut, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp)) { Text("Sign out", color = MaterialTheme.colorScheme.error) }
+        OutlinedButton(onClick = model::signOut, modifier = Modifier.fillMaxWidth().height(52.dp), shape = RoundedCornerShape(15.dp),
+            border = CardBorder, colors = moyaiOutlinedButtonColors(MaterialTheme.colorScheme.error)) { Text("Sign out") }
         Text("LiteLLM Remote · Preview", fontSize = 11.sp, color = Secondary, modifier = Modifier.align(Alignment.CenterHorizontally))
     }
 }
