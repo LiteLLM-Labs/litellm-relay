@@ -17,7 +17,6 @@ struct DottedCanvas: View {
             }
             context.fill(dots, with: .color(Palette.dot))
         }
-        .drawingGroup()
         .ignoresSafeArea()
     }
 }

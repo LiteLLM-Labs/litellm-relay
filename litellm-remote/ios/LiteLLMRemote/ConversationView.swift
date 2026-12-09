@@ -198,7 +198,7 @@ struct SessionView: View {
                     }
                 }
             }
-            .padding(composing ? Space.s4 : Space.s3)
+            .padding(composing ? Space.s3 : Space.s2 - 2)
             .padding(.leading, composing ? 0 : Space.s1)
             .background(Palette.surface.opacity(0.94), in: .rect(cornerRadius: composerRadius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: composerRadius, style: .continuous).strokeBorder(Palette.border))
@@ -210,7 +210,7 @@ struct SessionView: View {
             }
             .foregroundStyle(Palette.inkSoft)
         }
-        .padding(.horizontal, Space.s4).padding(.top, Space.s3).padding(.bottom, Space.s3)
+        .padding(.horizontal, Space.s4).padding(.top, Space.s3).padding(.bottom, Space.s2)
     }
 
     private var composerRadius: CGFloat { composing || !attachments.isEmpty ? 22 : 26 }
