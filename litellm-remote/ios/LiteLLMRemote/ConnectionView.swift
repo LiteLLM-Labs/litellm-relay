@@ -101,9 +101,15 @@ struct ConnectionView: View {
                     HStack(spacing: 10) { ProgressView().controlSize(.small); Text("Waiting for you to sign in").font(.caption) }.foregroundStyle(Palette.inkSoft)
                 } else {
                     ForEach(store.teams) { team in
-                        Button(team.name) { Task { await store.pollLogin(team: team.id) } }
-                            .buttonStyle(.plain).font(.subheadline.weight(.medium)).foregroundStyle(Palette.ink)
-                            .padding(.horizontal, Space.s4).padding(.vertical, Space.s3).moyaiCard(radius: 14)
+                        Button { Task { await store.pollLogin(team: team.id) } } label: {
+                            Text(team.name)
+                                .font(.subheadline.weight(.medium))
+                                .foregroundStyle(Palette.ink)
+                                .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
+                                .moyaiCard(radius: 14)
+                                .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                        }
+                        .buttonStyle(.plain)
                     }
                 }
             } else {

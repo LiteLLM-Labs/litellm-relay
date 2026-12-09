@@ -465,16 +465,20 @@ struct SessionView: View {
             HStack(spacing: Space.s2) {
                 Button { Task { await decide(approval, decision: "decline") } } label: {
                     Text("Decline").font(Fonts.label).frame(maxWidth: .infinity).frame(height: 44)
+                        .foregroundStyle(Palette.ink)
+                        .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.border))
+                        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 }
-                .foregroundStyle(Palette.ink)
-                .background(Palette.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Palette.border))
+                .buttonStyle(.plain)
                 if approval.canAccept {
                     Button { Task { await decide(approval, decision: "accept") } } label: {
                         Text("Allow once").font(Fonts.label).frame(maxWidth: .infinity).frame(height: 44)
+                            .foregroundStyle(Palette.onAccent)
+                            .background(Palette.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                     }
-                    .foregroundStyle(Palette.onAccent)
-                    .background(Palette.accent, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    .buttonStyle(.plain)
                 }
             }
             .disabled(deciding || !hasCurrentDetail)

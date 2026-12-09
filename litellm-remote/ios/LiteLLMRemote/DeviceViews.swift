@@ -44,9 +44,15 @@ struct DevicesView: View {
                         .padding(20).moyaiCard()
                     }
                     Button { showingSetup = true } label: {
-                        Label("Connect a device", systemImage: "plus").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(16)
+                        Label("Connect a device", systemImage: "plus")
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundStyle(Palette.ink)
+                            .frame(maxWidth: .infinity)
+                            .padding(16)
+                            .moyaiCard(radius: 15)
+                            .contentShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
                     }
-                    .buttonStyle(.plain).foregroundStyle(Palette.ink).moyaiCard(radius: 15)
+                    .buttonStyle(.plain)
                     if let error = store.error { InlineError(text: error) }
                 }
                 .padding(24)
@@ -97,9 +103,16 @@ struct AccountView: View {
                     }
                     .padding(22).moyaiCard()
                     if let error = store.error { InlineError(text: error) }
-                    Button("Sign out", role: .destructive) { Task { await store.signOut() } }
-                        .font(.subheadline.weight(.medium)).frame(maxWidth: .infinity).padding(16)
-                        .moyaiCard(radius: 15)
+                    Button(role: .destructive) { Task { await store.signOut() } } label: {
+                        Text("Sign out")
+                            .font(.subheadline.weight(.medium))
+                            .foregroundStyle(.red)
+                            .frame(maxWidth: .infinity)
+                            .padding(16)
+                            .moyaiCard(radius: 15)
+                            .contentShape(RoundedRectangle(cornerRadius: 15, style: .continuous))
+                    }
+                    .buttonStyle(.plain)
                     Text("LiteLLM Remote · Preview")
                         .font(.system(size: 11)).foregroundStyle(Palette.inkSoft).frame(maxWidth: .infinity).padding(.top, 12)
                 }
