@@ -18,7 +18,7 @@ struct DevicesView: View {
                         VStack(alignment: .leading, spacing: 20) {
                             HStack(spacing: 16) {
                                 Image(systemName: "laptopcomputer").font(.system(size: 26, weight: .light))
-                                    .frame(width: 55, height: 55).background(Palette.canvas, in: RoundedRectangle(cornerRadius: 17))
+                                    .frame(width: 55, height: 55).background(Palette.raised, in: RoundedRectangle(cornerRadius: 17))
                                 VStack(alignment: .leading, spacing: 7) {
                                     Text(device.name).font(.subheadline.weight(.semibold)).lineLimit(1)
                                     ConnectionBadge(online: device.online)
@@ -39,7 +39,7 @@ struct DevicesView: View {
                                 }
                             }
                         }
-                        .padding(20).background(Palette.surface, in: RoundedRectangle(cornerRadius: 20))
+                        .padding(20).moyaiCard()
                     }
                     Button { showingSetup = true } label: {
                         Label("Connect a device", systemImage: "plus").font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(12)
@@ -49,7 +49,7 @@ struct DevicesView: View {
                 }
                 .padding(24)
             }
-            .background(Palette.canvas)
+            .moyaiScreen()
             .toolbar { ToolbarItem(placement: .topBarLeading) { BrandMark(size: 34) } }
             .refreshable { await store.refreshDevices() }
             .task { await store.refreshDevices() }
@@ -85,24 +85,24 @@ struct AccountView: View {
                             Text("SSO").font(.system(size: 10, weight: .semibold)).foregroundStyle(Palette.inkSoft)
                         }
                     }
-                    .padding(22).background(Palette.surface, in: RoundedRectangle(cornerRadius: 20))
+                    .padding(22).moyaiCard()
                     VStack(alignment: .leading, spacing: 14) {
                         Text("CONNECTED GATEWAY").font(.system(size: 10, weight: .semibold)).tracking(1.3).foregroundStyle(Palette.inkSoft)
                         Text(URL(string: store.configuration?.gateway ?? "")?.host ?? "LiteLLM").font(.subheadline.weight(.medium))
                         Text("Inference runs through your gateway. Your provider credentials never need to be on this phone.")
                             .font(.caption).foregroundStyle(Palette.inkSoft).lineSpacing(4)
                     }
-                    .padding(22).background(Palette.surface, in: RoundedRectangle(cornerRadius: 20))
+                    .padding(22).moyaiCard()
                     if let error = store.error { InlineError(text: error) }
                     Button("Sign out", role: .destructive) { Task { await store.signOut() } }
                         .font(.subheadline.weight(.medium)).frame(maxWidth: .infinity).padding(16)
-                        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 15))
+                        .moyaiCard(radius: 15)
                     Text("LiteLLM Remote · Preview")
                         .font(.system(size: 11)).foregroundStyle(Palette.inkSoft).frame(maxWidth: .infinity).padding(.top, 12)
                 }
                 .padding(24)
             }
-            .background(Palette.canvas)
+            .moyaiScreen()
             .toolbar { ToolbarItem(placement: .topBarLeading) { BrandMark(size: 34) } }
         }
     }

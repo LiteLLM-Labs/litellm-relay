@@ -14,13 +14,14 @@ struct LiteLLMRemoteApp: App {
                 } else if store.restoring {
                     ProgressView("Restoring your session")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Palette.canvas)
+                        .moyaiCanvas()
                 } else {
                     ConnectionView(store: store)
                 }
             }
             .foregroundStyle(Palette.ink)
             .tint(Palette.accent)
+            .preferredColorScheme(.dark)
             .task { await store.restore() }
             .onChange(of: scenePhase) {
                 if scenePhase == .active { Task { await store.restore() } }
@@ -33,24 +34,20 @@ struct LiteLLMRemoteApp: App {
 // in the app resolves through these four enums.
 
 enum Palette {
-    static let canvas = adaptive(light: (0.969, 0.973, 0.984), dark: (0.043, 0.051, 0.071))
-    static let surface = adaptive(light: (1, 1, 1), dark: (0.090, 0.102, 0.129))
-    static let raised = adaptive(light: (0.933, 0.941, 0.961), dark: (0.137, 0.157, 0.208))
-    static let border = adaptive(light: (0.890, 0.902, 0.925), dark: (0.169, 0.188, 0.235))
-    static let ink = adaptive(light: (0.067, 0.094, 0.169), dark: (0.925, 0.933, 0.957))
-    static let inkSoft = adaptive(light: (0.365, 0.396, 0.455), dark: (0.608, 0.631, 0.682))
-    static let accent = adaptive(light: (0.004, 0.090, 0.745), dark: (0.353, 0.408, 1))
+    static let canvas = color(0.043, 0.043, 0.051)
+    static let surface = color(0.086, 0.086, 0.094)
+    static let raised = color(0.118, 0.118, 0.133)
+    static let border = color(0.173, 0.173, 0.196)
+    static let dot = color(0.227, 0.227, 0.255)
+    static let ink = color(0.957, 0.957, 0.965)
+    static let inkSoft = color(0.557, 0.557, 0.596)
+    static let accent = color(0.545, 0.486, 1)
     static let onAccent = Color.white
-    static let good = adaptive(light: (0.090, 0.502, 0.267), dark: (0.306, 0.796, 0.494))
-    static let warn = adaptive(light: (0.651, 0.341, 0.059), dark: (0.949, 0.651, 0.353))
+    static let good = color(0.290, 0.871, 0.502)
+    static let warn = color(0.949, 0.651, 0.353)
 
-    private static func adaptive(
-        light: (CGFloat, CGFloat, CGFloat), dark: (CGFloat, CGFloat, CGFloat)
-    ) -> Color {
-        Color(uiColor: UIColor { traits in
-            let (red, green, blue) = traits.userInterfaceStyle == .dark ? dark : light
-            return UIColor(displayP3Red: red, green: green, blue: blue, alpha: 1)
-        })
+    private static func color(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat) -> Color {
+        Color(uiColor: UIColor(displayP3Red: red, green: green, blue: blue, alpha: 1))
     }
 }
 

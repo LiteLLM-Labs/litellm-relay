@@ -45,7 +45,7 @@ struct SessionView: View {
             transcript
             composer
         }
-        .background(Palette.canvas)
+        .moyaiScreen()
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) { sessionChip }
@@ -196,9 +196,9 @@ struct SessionView: View {
                     }
                 }
             }
-            .padding(composing ? Space.s3 : Space.s2 - 2)
+            .padding(composing ? Space.s4 : Space.s3)
             .padding(.leading, composing ? 0 : Space.s1)
-            .background(Palette.surface, in: .rect(cornerRadius: composerRadius, style: .continuous))
+            .background(Palette.surface.opacity(0.94), in: .rect(cornerRadius: composerRadius, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: composerRadius, style: .continuous).strokeBorder(Palette.border))
             .animation(.snappy(duration: 0.18), value: attachments)
             .onChange(of: attachments) { if !sending { requestId = UUID().uuidString } }
@@ -208,11 +208,10 @@ struct SessionView: View {
             }
             .foregroundStyle(Palette.inkSoft)
         }
-        .padding(.horizontal, Space.s4).padding(.top, Space.s3).padding(.bottom, Space.s2)
-        .background(Palette.canvas)
+        .padding(.horizontal, Space.s4).padding(.top, Space.s3).padding(.bottom, Space.s3)
     }
 
-    private var composerRadius: CGFloat { composing || !attachments.isEmpty ? Radius.container : 28 }
+    private var composerRadius: CGFloat { composing || !attachments.isEmpty ? 22 : 26 }
 
     private var attachButton: some View {
         Button { importingFiles = true } label: {
@@ -348,7 +347,11 @@ struct SessionView: View {
                         .font(Fonts.caption)
                 }
             }
+            .scrollContentBackground(.hidden)
+            .moyaiCanvas()
             .navigationTitle(session.title).navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Palette.surface, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingSession = false } } }
         }
         .presentationDetents([.medium])
@@ -401,7 +404,11 @@ struct SessionView: View {
                 }
             }
             .searchable(text: $modelSearch, prompt: "Search gateway models")
+            .scrollContentBackground(.hidden)
+            .moyaiCanvas()
             .navigationTitle("Choose model").navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Palette.surface, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Done") { showingModels = false } } }
         }
         .presentationDetents([.medium, .large])
@@ -596,12 +603,13 @@ private struct MessageView: View {
                         .font(Fonts.body).lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                     if message.text.count > 8000 && !expanded {
-                        Button("Show full message") { expanded = true }.font(Fonts.caption).foregroundStyle(Palette.onAccent.opacity(0.85))
+                        Button("Show full message") { expanded = true }.font(Fonts.caption).foregroundStyle(Palette.accent)
                     }
                 }
                 .padding(.horizontal, Space.s4).padding(.vertical, Space.s3)
-                .foregroundStyle(Palette.onAccent)
-                .background(Palette.accent, in: .rect(cornerRadius: Radius.container, style: .continuous))
+                .foregroundStyle(Palette.ink)
+                .background(Palette.accent.opacity(0.14), in: .rect(cornerRadius: Radius.container, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: Radius.container, style: .continuous).strokeBorder(Palette.accent.opacity(0.22)))
                 .layoutPriority(1)
                 .contextMenu { copyButton }
             }
@@ -610,7 +618,6 @@ private struct MessageView: View {
             VStack(alignment: .leading, spacing: Space.s3) {
                 HStack(spacing: Space.s2 + 1) {
                     BrandMark(size: 22).frame(width: 30, height: 30)
-                        .background(.white, in: .rect(cornerRadius: 10, style: .continuous))
                     Text(agentName).font(Fonts.label).foregroundStyle(Palette.ink)
                 }
                 Group {

@@ -22,21 +22,23 @@ import kotlinx.coroutines.launch
 @Composable fun RemoteApp(state: RemoteState, model: RemoteViewModel) {
     var tab by rememberSaveable { mutableIntStateOf(0) }
     val signedIn = state.workspace?.identity != null
-    Scaffold(containerColor = Canvas, bottomBar = {
-        if (signedIn && state.selectedSession == null) NavigationBar(containerColor = Color.White, tonalElevation = 0.dp) {
-            listOf("Sessions" to Icons.Default.ChatBubbleOutline, "Devices" to Icons.Default.LaptopMac, "Account" to Icons.Default.AccountCircle).forEachIndexed { index, item ->
-                NavigationBarItem(selected = tab == index, onClick = { tab = index }, icon = { Icon(item.second, null) },
-                    label = { Text(item.first, fontSize = 11.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = RoyalBlue.copy(alpha = 0.07f), selectedIconColor = RoyalBlue, selectedTextColor = RoyalBlue))
+    Box(Modifier.fillMaxSize().moyaiCanvas()) {
+        Scaffold(containerColor = Color.Transparent, bottomBar = {
+            if (signedIn && state.selectedSession == null) NavigationBar(containerColor = Surface, tonalElevation = 0.dp) {
+                listOf("Sessions" to Icons.Default.ChatBubbleOutline, "Devices" to Icons.Default.LaptopMac, "Account" to Icons.Default.AccountCircle).forEachIndexed { index, item ->
+                    NavigationBarItem(selected = tab == index, onClick = { tab = index }, icon = { Icon(item.second, null) },
+                        label = { Text(item.first, fontSize = 11.sp) }, colors = NavigationBarItemDefaults.colors(indicatorColor = Accent.copy(alpha = 0.16f), selectedIconColor = Accent, selectedTextColor = Accent, unselectedIconColor = Secondary, unselectedTextColor = Secondary))
+                }
             }
-        }
-    }) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding)) {
-            ConversationStateHost(state, conversation = { ConversationScreen(state, model) }) {
-                when {
-                    !signedIn -> LoginScreen(state, model)
-                    tab == 0 -> SessionsScreen(state, model)
-                    tab == 1 -> DevicesScreen(state, model)
-                    else -> AccountScreen(state, model)
+        }) { padding ->
+            Box(Modifier.fillMaxSize().padding(padding)) {
+                ConversationStateHost(state, conversation = { ConversationScreen(state, model) }) {
+                    when {
+                        !signedIn -> LoginScreen(state, model)
+                        tab == 0 -> SessionsScreen(state, model)
+                        tab == 1 -> DevicesScreen(state, model)
+                        else -> AccountScreen(state, model)
+                    }
                 }
             }
         }
@@ -69,7 +71,7 @@ import kotlinx.coroutines.launch
         }
         state.device?.let { device ->
             Box {
-                Surface(onClick = { chooseDevice = true }, shape = RoundedCornerShape(14.dp), color = Color.White) {
+                Surface(onClick = { chooseDevice = true }, shape = RoundedCornerShape(14.dp), color = Surface, border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
                     Row(Modifier.fillMaxWidth().padding(15.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                         Icon(Icons.Default.LaptopMac, null, modifier = Modifier.size(17.dp))
                         Text(device.name, fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
@@ -100,7 +102,7 @@ import kotlinx.coroutines.launch
         }
         Spacer(Modifier.height(8.dp))
     }
-    if (newSession) ModalBottomSheet(onDismissRequest = { newSession = false }, containerColor = Canvas) {
+    if (newSession) ModalBottomSheet(onDismissRequest = { newSession = false }, containerColor = Surface) {
         NewSessionSheet(state, model) { newSession = false }
     }
 }
@@ -111,8 +113,8 @@ import kotlinx.coroutines.launch
             modifier = Modifier.padding(top = 8.dp, bottom = 2.dp))
         sessions.forEach { session ->
             val color = if (session.needsAttention) Warning else if (session.status == "working") RoyalBlue else Secondary
-            Surface(onClick = { open(session) }, color = Color.White, shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, if (session.status == "working") RoyalBlue.copy(alpha = 0.15f) else Border.copy(alpha = 0.5f))) {
+            Surface(onClick = { open(session) }, color = Surface, shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(1.dp, if (session.status == "working") Accent.copy(alpha = 0.28f) else Border.copy(alpha = 0.85f))) {
                 Column(Modifier.fillMaxWidth().padding(19.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         Icon(Icons.Default.FolderOpen, null, tint = Secondary, modifier = Modifier.size(13.dp))
@@ -178,7 +180,7 @@ import kotlinx.coroutines.launch
         Text("Your devices", fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
         Text("Your workspace stays with you. Your files stay where they belong.", color = Secondary, fontSize = 14.sp, lineHeight = 22.sp)
         state.devices.forEach { device ->
-            Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
+            Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Icon(Icons.Default.LaptopMac, null, modifier = Modifier.size(55.dp).background(Canvas, RoundedCornerShape(17.dp)).padding(13.dp))
@@ -214,7 +216,7 @@ import kotlinx.coroutines.launch
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(26.dp)) {
         TrainMark()
         Text("Account", fontSize = 34.sp, fontWeight = FontWeight.Bold, letterSpacing = (-1.2).sp)
-        Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
+        Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
             Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
                 Text("Your LiteLLM workspace", fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
                 Text(runCatching { URI(state.endpoint).host }.getOrNull().orEmpty(), fontSize = 14.sp, color = Secondary)
@@ -222,7 +224,7 @@ import kotlinx.coroutines.launch
                 Text("Signed in securely with SSO", color = Success, fontSize = 12.sp)
             }
         }
-        Surface(color = Color.White, shape = RoundedCornerShape(20.dp)) {
+        Surface(color = Surface, shape = RoundedCornerShape(20.dp), border = BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
             Column(Modifier.fillMaxWidth().padding(22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                 Text("CONNECTED GATEWAY", fontSize = 10.sp, letterSpacing = 1.sp, color = Secondary)
                 Text(state.workspace?.gateway.orEmpty(), fontWeight = FontWeight.Medium, fontSize = 14.sp)

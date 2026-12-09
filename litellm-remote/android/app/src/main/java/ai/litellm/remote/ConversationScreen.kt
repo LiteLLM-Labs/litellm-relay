@@ -59,7 +59,7 @@ import kotlinx.coroutines.launch
         }
     }
     Column(Modifier.fillMaxSize().imePadding()) {
-        Row(Modifier.fillMaxWidth().background(Color.White).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().background(Surface).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = model::closeSession) { Icon(Icons.AutoMirrored.Filled.ArrowBack, "Back to sessions", tint = RoyalBlue) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(session.title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -78,7 +78,7 @@ import kotlinx.coroutines.launch
         if (state.sessionReconnecting) Text("Reconnecting to Relay…", modifier = Modifier.padding(horizontal = 22.dp, vertical = 8.dp), color = Secondary)
         LazyColumn(state = scroll, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(22.dp), verticalArrangement = Arrangement.spacedBy(22.dp)) {
             if (session.status == "handoff_required") item {
-                Surface(color = Color.White, shape = RoundedCornerShape(18.dp)) {
+                Surface(color = Surface, shape = RoundedCornerShape(18.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border.copy(alpha = 0.85f))) {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("Set up mobile control", fontWeight = FontWeight.SemiBold)
                         SelectionContainer { Text(state.detail?.error ?: "Finish the current turn and hand this session over from Relay on your Mac.",
@@ -90,7 +90,7 @@ import kotlinx.coroutines.launch
             if (state.detail?.olderMessages == true) item { Text("Latest messages", color = Secondary, fontSize = 11.sp) }
             items(state.detail?.messages.orEmpty(), key = { it.id }) { message -> ChatMessage(message, session.agentName) }
             items(state.detail?.approvals.orEmpty(), key = { it.id }) { approval ->
-                Surface(color = Color.White, shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
+                Surface(color = Surface, shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text("APPROVAL NEEDED", color = Warning, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                         Text(approval.title, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
@@ -111,7 +111,7 @@ import kotlinx.coroutines.launch
                 }
             }
             state.expiredApproval?.let { approval -> item(key = "expired-${approval.id}") {
-                Surface(color = Color.White, shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
+                Surface(color = Surface, shape = RoundedCornerShape(17.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Warning.copy(alpha = 0.3f))) {
                     Column(Modifier.fillMaxWidth().padding(18.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(EXPIRED_APPROVAL_NOTICE, fontSize = 14.sp)
                         SelectionContainer(Modifier.fillMaxWidth().heightIn(max = 240.dp).background(Canvas, RoundedCornerShape(10.dp)).verticalScroll(rememberScrollState()).padding(12.dp)) {
@@ -128,7 +128,7 @@ import kotlinx.coroutines.launch
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Surface(color = Color.White, shape = RoundedCornerShape(19.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
+            Surface(color = Surface.copy(alpha = 0.94f), contentColor = Ink, shape = RoundedCornerShape(26.dp), border = androidx.compose.foundation.BorderStroke(1.dp, Border)) {
                 Column {
                     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 7.dp), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) {
@@ -151,9 +151,9 @@ import kotlinx.coroutines.launch
                         Text(if (session.status == "working") "Working" else "Gateway", color = Secondary, fontSize = 10.sp)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 12.dp), color = Border.copy(alpha = 0.6f))
-                Row(Modifier.fillMaxWidth().padding(6.dp), verticalAlignment = Alignment.Bottom) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.Bottom) {
                     TextField(value = draft, onValueChange = { draft = it; requestId = UUID.randomUUID().toString() }, placeholder = { Text("Message ${session.agentName}…", fontSize = 15.sp) },
-                        modifier = Modifier.weight(1f), maxLines = 6, enabled = available && !sending && session.canSend,
+                        modifier = Modifier.weight(1f).heightIn(min = 52.dp), maxLines = 6, enabled = available && !sending && session.canSend,
                         colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent,
                             disabledContainerColor = Color.Transparent, focusedIndicatorColor = Color.Transparent, unfocusedIndicatorColor = Color.Transparent))
                     FilledIconButton(onClick = { scope.launch {
@@ -174,7 +174,7 @@ import kotlinx.coroutines.launch
             Text("Via your LiteLLM gateway", fontSize = 10.sp, color = Secondary)
         }
     }
-    if (choosingAllModels) ModalBottomSheet(onDismissRequest = { choosingAllModels = false }, containerColor = Canvas) {
+    if (choosingAllModels) ModalBottomSheet(onDismissRequest = { choosingAllModels = false }, containerColor = Surface) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 22.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Choose model", fontSize = 24.sp, fontWeight = FontWeight.SemiBold)
             OutlinedTextField(value = modelSearch, onValueChange = { modelSearch = it }, placeholder = { Text("Search gateway models") },
@@ -209,8 +209,8 @@ import kotlinx.coroutines.launch
     } else if (message.role == "user") {
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             Column(Modifier.align(Alignment.CenterEnd).widthIn(max = maxWidth - 48.dp)
-                .background(RoyalBlue.copy(alpha = 0.09f), RoundedCornerShape(20.dp))
-                .border(1.dp, RoyalBlue.copy(alpha = 0.1f), RoundedCornerShape(20.dp)).padding(horizontal = 17.dp, vertical = 13.dp),
+                .background(Accent.copy(alpha = 0.14f), RoundedCornerShape(20.dp))
+                .border(1.dp, Accent.copy(alpha = 0.22f), RoundedCornerShape(20.dp)).padding(horizontal = 17.dp, vertical = 13.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SelectionContainer {
                     Text(if (expanded) message.text else message.text.take(8000), color = Ink, fontSize = 15.sp, lineHeight = 23.sp)
@@ -219,9 +219,9 @@ import kotlinx.coroutines.launch
             }
         }
     } else {
-        Column(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(20.dp)).border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(20.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
+        Column(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(20.dp)).border(1.dp, Border.copy(alpha = 0.7f), RoundedCornerShape(20.dp)).padding(17.dp), verticalArrangement = Arrangement.spacedBy(13.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(30.dp).background(Color.White, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { TrainMark(22) }
+                Box(Modifier.size(30.dp).background(Surface, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) { TrainMark(22) }
                 Text(agentName, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
             val context = LocalContext.current

@@ -9,6 +9,8 @@ struct WorkspaceView: View {
             AccountView(store: store).tabItem { Label("Account", systemImage: "person.crop.circle") }
         }
         .tint(Palette.accent)
+        .toolbarBackground(Palette.surface, for: .tabBar)
+        .toolbarBackground(.visible, for: .tabBar)
         .task { await store.refreshDevices() }
     }
 }
@@ -83,7 +85,7 @@ struct SessionsView: View {
                 }
                 .padding(.horizontal, 22).padding(.top, 18).padding(.bottom, 28)
             }
-            .background(Palette.canvas)
+            .moyaiScreen()
             .scrollDismissesKeyboard(.interactively)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) { BrandMark(size: 34) }
@@ -148,6 +150,6 @@ private struct SessionRow: View {
         }
         .padding(19).frame(maxWidth: .infinity, alignment: .leading)
         .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(session.status == "working" ? Palette.accent.opacity(0.15) : Palette.border.opacity(0.5)))
+        .overlay(RoundedRectangle(cornerRadius: 18).strokeBorder(session.status == "working" ? Palette.accent.opacity(0.28) : Palette.border.opacity(0.85)))
     }
 }

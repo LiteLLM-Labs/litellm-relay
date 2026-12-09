@@ -33,7 +33,7 @@ struct ConnectionView: View {
             .frame(maxWidth: 520)
             .frame(maxWidth: .infinity, alignment: .center)
         }
-        .background(Palette.canvas)
+        .moyaiCanvas()
         .scrollDismissesKeyboard(.interactively)
         .task(id: store.login?.flowToken) {
             while store.login != nil && !Task.isCancelled {

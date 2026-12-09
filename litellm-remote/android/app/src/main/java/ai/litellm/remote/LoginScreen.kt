@@ -66,7 +66,7 @@ import kotlinx.coroutines.launch
             state.login?.let { login ->
                 Text("Your sign-in code", fontSize = 14.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth().background(Color.White, RoundedCornerShape(16.dp)).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().background(Surface, RoundedCornerShape(16.dp)).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(login.code, fontSize = 28.sp, fontFamily = FontFamily.Monospace, letterSpacing = 3.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
                     IconButton(onClick = {
                         (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("LiteLLM sign-in code", login.code))

@@ -1,5 +1,44 @@
 import SwiftUI
 
+struct DottedCanvas: View {
+    var body: some View {
+        Canvas { context, size in
+            let step: CGFloat = 18
+            var y = step / 2
+            while y < size.height {
+                var x = step / 2
+                while x < size.width {
+                    let mark = CGRect(x: x - 0.7, y: y - 0.7, width: 1.4, height: 1.4)
+                    context.fill(Path(ellipseIn: mark), with: .color(Palette.dot))
+                    x += step
+                }
+                y += step
+            }
+        }
+        .background(Palette.canvas)
+        .ignoresSafeArea()
+    }
+}
+
+extension View {
+    func moyaiCanvas() -> some View {
+        background { DottedCanvas() }
+    }
+
+    func moyaiScreen() -> some View {
+        moyaiCanvas()
+            .toolbarBackground(.hidden, for: .navigationBar)
+    }
+
+    func moyaiCard(radius: CGFloat = 20) -> some View {
+        background(Palette.surface, in: RoundedRectangle(cornerRadius: radius, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .strokeBorder(Palette.border.opacity(0.85))
+            )
+    }
+}
+
 struct InlineError: View {
     let text: String
     var body: some View {

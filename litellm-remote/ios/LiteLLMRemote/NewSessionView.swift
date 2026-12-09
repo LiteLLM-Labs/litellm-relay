@@ -65,9 +65,11 @@ struct NewSessionView: View {
             }
             .disabled(creating)
             .scrollContentBackground(.hidden)
-            .background(Palette.canvas)
+            .moyaiCanvas()
             .navigationTitle("New session")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(Palette.surface, for: .navigationBar)
+            .toolbarBackground(.visible, for: .navigationBar)
             .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } } }
             .onAppear { if cwd.isEmpty { cwd = store.sessions.first?.cwd ?? "" } }
             .onChange(of: agent) { if !creating { requestId = UUID().uuidString } }

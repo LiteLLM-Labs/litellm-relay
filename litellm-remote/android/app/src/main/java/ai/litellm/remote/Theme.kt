@@ -7,22 +7,60 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-val RoyalBlue = Color(0xFF0117BE)
-val Canvas = Color(0xFFF7F8FB)
-val Ink = Color(0xFF111827)
-val Secondary = Color(0xFF6B7280)
-val Border = Color(0xFFE5E7EB)
-val Success = Color(0xFF178044)
-val Warning = Color(0xFFA6570F)
+val Canvas = Color(0xFF0B0B0D)
+val Surface = Color(0xFF161618)
+val Raised = Color(0xFF1E1E22)
+val Ink = Color(0xFFF4F4F5)
+val Secondary = Color(0xFF8E8E98)
+val Border = Color(0xFF2C2C32)
+val Accent = Color(0xFF8B7CFF)
+val RoyalBlue = Accent
+val Success = Color(0xFF4ADE80)
+val Warning = Color(0xFFF2A65A)
+private val Dot = Color(0xFF3A3A42)
+
+fun Modifier.moyaiCanvas(): Modifier = drawBehind { drawMoyai(this) }
+
+private fun drawMoyai(scope: DrawScope) {
+    with(scope) {
+        drawRect(Canvas)
+        val step = 18.dp.toPx()
+        val radius = 0.7.dp.toPx()
+        var y = step / 2f
+        while (y < size.height) {
+            var x = step / 2f
+            while (x < size.width) {
+                drawCircle(Dot, radius, Offset(x, y))
+                x += step
+            }
+            y += step
+        }
+    }
+}
 
 @Composable fun RemoteTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = lightColorScheme(primary = RoyalBlue, background = Canvas, surface = Color.White,
-        onPrimary = Color.White, onBackground = Ink, onSurface = Ink, onSurfaceVariant = Secondary, outline = Border), content = content)
+    MaterialTheme(
+        colorScheme = darkColorScheme(
+            primary = Accent,
+            background = Canvas,
+            surface = Surface,
+            surfaceVariant = Raised,
+            onPrimary = Color.White,
+            onBackground = Ink,
+            onSurface = Ink,
+            onSurfaceVariant = Secondary,
+            outline = Border,
+        ),
+        content = content,
+    )
 }
 
 @Composable fun TrainMark(size: Int = 34) {
@@ -31,7 +69,7 @@ val Warning = Color(0xFFA6570F)
 
 @Composable fun ErrorNotice(text: String) {
     Text(text, color = Warning, fontSize = 12.sp, lineHeight = 18.sp,
-        modifier = Modifier.fillMaxWidth().background(Warning.copy(alpha = 0.07f), RoundedCornerShape(12.dp)).padding(14.dp))
+        modifier = Modifier.fillMaxWidth().background(Warning.copy(alpha = 0.12f), RoundedCornerShape(12.dp)).padding(14.dp))
 }
 
 @Composable fun OnlineBadge(online: Boolean) {
