@@ -111,16 +111,14 @@ struct SessionView: View {
         .defaultScrollAnchor(followsBottom ? .bottom : nil, for: .sizeChanges)
         .scrollDismissesKeyboard(.interactively)
         .onScrollPhaseChange { oldPhase, newPhase, context in
-            let atBottom = context.geometry.visibleRect.maxY >= context.geometry.contentSize.height - 48
             if newPhase == .interacting {
                 followsBottom = false
             } else if newPhase == .idle && (oldPhase == .interacting || oldPhase == .decelerating) {
-                followsBottom = atBottom
+                followsBottom = context.geometry.visibleRect.maxY >= context.geometry.contentSize.height - 2
             }
         }
         .onChange(of: detail?.messages.last?.id) {
-            if followsBottom || composing || !followed { scrollToLatest() }
-            followed = true
+            if !followed { scrollToLatest(); followed = true }
         }
         .onChange(of: expiredApproval?.id) { _, newId in
             if newId != nil { scrollToLatest() }

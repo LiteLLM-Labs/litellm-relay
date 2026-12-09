@@ -3,19 +3,21 @@ import SwiftUI
 struct DottedCanvas: View {
     var body: some View {
         Canvas { context, size in
+            context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(Palette.canvas))
             let step: CGFloat = 18
+            var dots = Path()
             var y = step / 2
             while y < size.height {
                 var x = step / 2
                 while x < size.width {
-                    let mark = CGRect(x: x - 0.7, y: y - 0.7, width: 1.4, height: 1.4)
-                    context.fill(Path(ellipseIn: mark), with: .color(Palette.dot))
+                    dots.addEllipse(in: CGRect(x: x - 0.7, y: y - 0.7, width: 1.4, height: 1.4))
                     x += step
                 }
                 y += step
             }
+            context.fill(dots, with: .color(Palette.dot))
         }
-        .background(Palette.canvas)
+        .drawingGroup()
         .ignoresSafeArea()
     }
 }
