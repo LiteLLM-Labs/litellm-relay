@@ -111,7 +111,7 @@ struct SessionView: View {
         .onScrollPhaseChange { oldPhase, newPhase, context in
             let atBottom = context.geometry.visibleRect.maxY >= context.geometry.contentSize.height - 48
             if newPhase == .interacting {
-                if !atBottom { followsBottom = false }
+                followsBottom = false
             } else if newPhase == .idle && (oldPhase == .interacting || oldPhase == .decelerating) {
                 followsBottom = atBottom
             }
